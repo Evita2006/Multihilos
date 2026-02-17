@@ -1,0 +1,43 @@
+import threading
+import time
+import random
+
+#Solo un cocinero puede usar la plancha a la vez
+plancha_lock = threading.Lock()
+
+def preparar_pedido(nombre_pedido):
+    print(f"[PEDIDO] {nombre_pedido} ha llegado a la cocina.")
+    
+    #tiempo de preparación antes de usar la plancha
+    time.sleep(random.uniform(0.5, 1.5))
+    
+    print(f"[ESPERA] El cocinero de {nombre_pedido} espera por la plancha...")
+    
+    with plancha_lock:
+        print(f"[PLANCHA] ¡{nombre_pedido} está en la plancha!")
+        
+        tiempo_coccion = random.uniform(2, 4)
+        time.sleep(tiempo_coccion)
+        
+        print(f"[PLANCHA] {nombre_pedido} ha terminado de cocinarse.")
+
+    print(f"[LISTO] El pedido de {nombre_pedido} está completado.")
+
+# Lista de pedidos 
+pedidos = ["Hamburguesa Clásica", "Doble Queso", "Pollo Crujiente", "Vegetal", "Especial UAX"]
+
+# Lista para guardar las referencias de los hilos
+hilos = []
+
+print("--- INICIO DEL TURNO EN EL RESTAURANTE ---\n")
+
+# 1. Crear un hilo por pedido
+for p in pedidos:
+    hilo = threading.Thread(target=preparar_pedido, args=(p,))
+    hilos.append(hilo)
+    hilo.start()
+
+for hilo in hilos:
+    hilo.join()
+
+print("\n--- TODOS LOS PEDIDOS HAN SIDO ENTREGADOS ---")
